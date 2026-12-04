@@ -13,6 +13,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     clang-22 \
     clang++-22 \
+    clang-tidy-22 \
+    clang-format-22 \
+    clang-tools-22 \
     libstdc++-16-dev \
     make \
     cmake \
@@ -39,6 +42,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Create symlinks for default clang/clang++ versions
 RUN update-alternatives --install /usr/bin/clang clang /usr/bin/clang-22 100 && \
     update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-22 100 && \
+    update-alternatives --install /usr/bin/clang-tidy clang-tidy /usr/bin/clang-tidy-22 100 && \
+    update-alternatives --install /usr/bin/clang-format clang-format /usr/bin/clang-format-22 100 && \
     update-alternatives --install /usr/bin/cc cc /usr/bin/clang 100 && \
     update-alternatives --install /usr/bin/c++ c++ /usr/bin/clang++ 100
 
