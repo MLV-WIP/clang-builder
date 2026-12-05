@@ -16,6 +16,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     clang-tidy-22 \
     clang-format-22 \
     clang-tools-22 \
+    llvm-22 \
     libstdc++-16-dev \
     make \
     cmake \
@@ -39,13 +40,24 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get clean \
     && rm -rf /var/cache/apt/archives/*
 
-# Create symlinks for default clang/clang++ versions
+# Default unversioned tool names + coverage helpers (llvm-cov / gcov).
+# llvm-22 installs under /usr/lib/llvm-22/bin/; expose llvm-cov on PATH and
+# make `gcov` invoke `llvm-cov gcov` so Clang .gcda merges work without
+# callers hunting versioned binaries.
 RUN update-alternatives --install /usr/bin/clang clang /usr/bin/clang-22 100 && \
     update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-22 100 && \
     update-alternatives --install /usr/bin/clang-tidy clang-tidy /usr/bin/clang-tidy-22 100 && \
     update-alternatives --install /usr/bin/clang-format clang-format /usr/bin/clang-format-22 100 && \
     update-alternatives --install /usr/bin/cc cc /usr/bin/clang 100 && \
-    update-alternatives --install /usr/bin/c++ c++ /usr/bin/clang++ 100
+    update-alternatives --install /usr/bin/c++ c++ /usr/bin/clang++ 100 && \
+    printf '%s\n' '#!/bin/sh' 'exec /usr/lib/llvm-22/bin/llvm-cov gcov "$@"' \
+      > /usr/local/bin/llvm-gcov && \
+    chmod +x /usr/local/bin/llvm-gcov && \
+    ln -sf /usr/lib/llvm-22/bin/llvm-cov /usr/local/bin/llvm-cov && \
+    update-alternatives --install /usr/bin/gcov gcov /usr/local/bin/llvm-gcov 100 && \
+    update-alternatives --install /usr/bin/llvm-cov llvm-cov /usr/local/bin/llvm-cov 100 && \
+    update-alternatives --set gcov /usr/local/bin/llvm-gcov && \
+    update-alternatives --set llvm-cov /usr/local/bin/llvm-cov
 
 # Set working directory
 WORKDIR /workspace

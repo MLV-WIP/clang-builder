@@ -8,6 +8,7 @@ A lightweight Docker container for building C/C++ projects with Clang 22, CMake,
 - **Compiler**: Clang 22 with C++ support
 - **Build Tools**: GNU Make, CMake
 - **Testing**: Google Test (gtest) and Google Mock (gmock)
+- **Coverage**: `llvm-22` with unversioned `llvm-cov` on PATH; `gcov` → `llvm-cov gcov`
 - **Sanitizers**: LLVM sanitizers via `libclang-rt-22-dev` (ASan, TSan, UBSan; includes modern TSan ASLR handling)
 - **Utilities**: Git, curl, wget, pkg-config
 
@@ -33,7 +34,8 @@ docker run --rm -v $(pwd):/workspace ghcr.io/MLV-WIP/clang-builder:latest bash -
 
 ## Included Tools and Versions
 
-- **Clang / LLVM**: 22.x
+- **Clang / LLVM**: 22.x (`llvm-22`, `clang-tools-22`, tidy/format)
+- **Coverage tools**: `llvm-cov`, `llvm-gcov` wrapper (`gcov` alternative)
 - **libclang-rt**: 22-dev (sanitizer runtimes)
 - **libstdc++**: 16-dev
 - **CMake**: From Ubuntu 26.04
